@@ -72,6 +72,16 @@ public final class PlaybackController: ObservableObject {
         if selectedGroupID != nil { return groupRange }
         return nil
     }
+
+    /// The time badge's right-hand value (v1.5.43): the armed
+    /// loop/group's end while looping, else the song's duration —
+    /// the badge always reads "where I am / end of what I'm
+    /// playing", so a looping song no longer shows the song's end
+    /// beside a loop's position.
+    public var badgeTotal: Double {
+        if loopOn, let range = armedLoopRange { return range.end }
+        return currentSong?.duration ?? 0
+    }
     private var groupRange: (start: Double, end: Double)?
 
     public var selectedLoop: LoopRegion? {
