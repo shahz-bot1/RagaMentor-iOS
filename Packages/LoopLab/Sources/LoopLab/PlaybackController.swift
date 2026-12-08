@@ -435,6 +435,20 @@ public final class PlaybackController: ObservableObject {
     public func setB() { pendingB = position; completeLoopIfReady() }
     public func clearPendingMarks() { pendingA = nil; pendingB = nil }
 
+    /// Start a fresh loop from the ＋ New loop chip (v1.5.44):
+    /// the armed loop/group stops looping and the song plays on,
+    /// and the pending A mark starts at the armed range's end —
+    /// the next section usually begins where the last one ended —
+    /// so one Set B finishes the new loop. With nothing armed,
+    /// both marks stay empty. The end is read BEFORE the
+    /// selection is cleared, or it is gone.
+    public func beginNewLoop() {
+        let end = armedLoopRange?.end
+        clearLoopSelection()
+        pendingA = end
+        pendingB = nil
+    }
+
     /// 0.1 s steppers for a pending mark (PLAN §10 A–B tab).
     public func nudgePending(edge: Edge, by delta: Double) {
         guard let song = currentSong else { return }
