@@ -232,12 +232,15 @@ struct LoopsView: View {
                     }
                 case .newLoop:
                     chipButton(title: "＋ New loop", dashed: true) {
-                        // Web newLoop(): the open group (if any)
-                        // becomes the join target for the loop
-                        // about to be defined, the A–B marks start
-                        // fresh, and the A–B tab takes over.
+                        // The open group (if any) becomes the join
+                        // target for the loop about to be defined;
+                        // beginNewLoop deselects the armed loop
+                        // (it stops looping, the song plays on)
+                        // and starts pending A at its end, so one
+                        // Set B finishes the new loop. With
+                        // nothing armed both marks stay empty.
                         controller.pendingLoopGroupID = openGroup?.id
-                        controller.clearPendingMarks()
+                        controller.beginNewLoop()
                         onRequestAB?()
                     }
                 case .newGroup:
