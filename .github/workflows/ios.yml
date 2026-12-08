@@ -60,3 +60,19 @@ jobs:
         run: |
           gh release view latest >/dev/null 2>&1 || gh release create latest --title "Latest build (unsigned)" --notes "Auto-published by CI on every green build of main. The IPA is unsigned; install with SideStore."
           gh release upload latest RagaMentor-iOS-unsigned.ipa --clobber
+          # The release page must say which build this IPA is: stamp
+          # the version/build/date/changelog from the same sources
+          # the bump touches (pbxproj + apps.json).
+          VERSION=$(grep -m1 MARKETING_VERSION RagaMentor-iOS.xcodeproj/project.pbxproj | sed 's/.*= //;s/;//')
+          BUILD=$(grep -m1 CURRENT_PROJECT_VERSION RagaMentor-iOS.xcodeproj/project.pbxproj | sed 's/.*= //;s/;//')
+          DESC=$(python3 -c "import json; print(json.load(open('apps.json'))['versionDescription'])")
+          {
+            echo "## RagaMentor v$VERSION (build $BUILD)"
+            echo ""
+            echo "Published $(date -u +'%Y-%m-%d %H:%M UTC') · [workflow run]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)"
+            echo ""
+            echo "$DESC"
+            echo ""
+            echo "Unsigned IPA — install with SideStore / iloader. A reinstall refreshes the free-signing window."
+          } > release-body.md
+          gh release edit latest --title "RagaMentor v$VERSION (build $BUILD)" --notes-file release-body.md
