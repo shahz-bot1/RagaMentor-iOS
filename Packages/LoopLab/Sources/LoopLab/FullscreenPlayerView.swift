@@ -212,7 +212,9 @@ public struct FullscreenWaveformArea: View {
         return nil
     }
 
-    var body: some View {
+    // Public because the struct is (v1.5.42): a public View must
+    // expose its body publicly.
+    public var body: some View {
         Group {
             if listening {
                 LiveWaveform(playhead: controller.playhead,
