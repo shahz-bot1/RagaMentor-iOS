@@ -271,6 +271,28 @@ final class PlaybackFunnelTests: XCTestCase {
                      "a cleared selection leaves nothing to fit")
     }
 
+    /// The time badge's scope (v1.5.43): while a loop or group is
+    /// looping, the badge's right-hand value is the armed range's
+    /// end, not the song's duration; disarming restores the song
+    /// scope. The badge follows what is playing, not merely what
+    /// is selected.
+    func testBadgeTotalScopesToArmedLoop() throws {
+        let (controller, song, loop) = try makeScene()
+        let context = ModelContext(container)
+        XCTAssertEqual(controller.badgeTotal, 1, "no loop yet: the song's duration")
+        controller.selectLoop(loop, context: context)
+        XCTAssertEqual(controller.badgeTotal, 0.8, "looping: the loop's end")
+        controller.toggleLoopOn()
+        XCTAssertEqual(controller.badgeTotal, 1, "disarmed: back to the song's duration")
+        // A group arms its derived range the same way.
+        let group = LoopGroup(name: "Group 1", memberIDs: [loop.id], song: song)
+        song.groups = [group]
+        context.insert(group)
+        try context.save()
+        controller.selectGroup(group, context: context)
+        XCTAssertEqual(controller.badgeTotal, 0.8, "looping a group: the group's end")
+    }
+
     func testReplayArmedZoomReissuesForArmedLoop() throws {
         let (controller, song, loop) = try makeScene()
         controller.selectLoop(loop, context: ModelContext(container))
@@ -744,27 +766,5 @@ final class WaveformBarsTests: XCTestCase {
                           FullscreenWaveformArea.fmtTenths(12.4))
         XCTAssertEqual(FullscreenWaveformArea.fmtTenths(65.27), "1:05.3")
         XCTAssertEqual(FullscreenWaveformArea.fmtTenths(-1), "0:00.0")
-    }
-
-    /// The time badge's scope (v1.5.43): while a loop or group is
-    /// looping, the badge's right-hand value is the armed range's
-    /// end, not the song's duration; disarming restores the song
-    /// scope. The badge follows what is playing, not merely what
-    /// is selected.
-    func testBadgeTotalScopesToArmedLoop() throws {
-        let (controller, song, loop) = try makeScene()
-        let context = ModelContext(container)
-        XCTAssertEqual(controller.badgeTotal, 1, "no loop yet: the song's duration")
-        controller.selectLoop(loop, context: context)
-        XCTAssertEqual(controller.badgeTotal, 0.8, "looping: the loop's end")
-        controller.toggleLoopOn()
-        XCTAssertEqual(controller.badgeTotal, 1, "disarmed: back to the song's duration")
-        // A group arms its derived range the same way.
-        let group = LoopGroup(name: "Group 1", memberIDs: [loop.id], song: song)
-        song.groups = [group]
-        context.insert(group)
-        try context.save()
-        controller.selectGroup(group, context: context)
-        XCTAssertEqual(controller.badgeTotal, 0.8, "looping a group: the group's end")
     }
 }
