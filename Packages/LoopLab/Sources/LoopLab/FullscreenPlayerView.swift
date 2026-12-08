@@ -161,7 +161,7 @@ private struct NoteEditBar: View {
 /// plain position value; a swara pass or an interruption pauses
 /// the song through the funnel, which detaches the listener by
 /// construction.
-struct FullscreenWaveformArea: View {
+public struct FullscreenWaveformArea: View {
     @EnvironmentObject private var controller: PlaybackController
     let song: Song
     var height: CGFloat = 200
@@ -319,8 +319,10 @@ struct FullscreenWaveformArea: View {
             .onDisappear { visible = false }
     }
 
-    /// The time badge format: m:ss.t (web fmt).
-    static func fmtTenths(_ t: Double) -> String {
+    /// The time badge format: m:ss.t (web fmt). Public so the
+    /// test target can pin it (v1.5.42) — the A–B labels reuse
+    /// this same formatter.
+    public static func fmtTenths(_ t: Double) -> String {
         let total = max(0, t)
         let minutes = Int(total) / 60
         let seconds = total - Double(minutes * 60)
