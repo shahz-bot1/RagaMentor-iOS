@@ -731,4 +731,18 @@ final class WaveformBarsTests: XCTestCase {
         XCTAssertEqual(Double(rects[1].height), 1.0 * 100 * 0.92, accuracy: 0.01)
         XCTAssertEqual(Double(rects[2].minX), 200, accuracy: 0.01)
     }
+
+    /// The A–B labels (v1.5.42): the loop headline and the
+    /// stepper centre value show the timeline badge's tenths
+    /// format (m:ss.t), not the library's whole seconds — a
+    /// 0.1 s nudge must change the visible text on every tap,
+    /// not only when a whole-second boundary is crossed.
+    func testFmtTenthsShowsEveryTenth() {
+        XCTAssertEqual(FullscreenWaveformArea.fmtTenths(0), "0:00.0")
+        XCTAssertEqual(FullscreenWaveformArea.fmtTenths(12.3), "0:12.3")
+        XCTAssertNotEqual(FullscreenWaveformArea.fmtTenths(12.3),
+                          FullscreenWaveformArea.fmtTenths(12.4))
+        XCTAssertEqual(FullscreenWaveformArea.fmtTenths(65.27), "1:05.3")
+        XCTAssertEqual(FullscreenWaveformArea.fmtTenths(-1), "0:00.0")
+    }
 }
