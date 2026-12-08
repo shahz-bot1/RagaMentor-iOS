@@ -341,7 +341,11 @@ public struct FullscreenWaveformArea: View {
     }
 
     /// Waveform tap: hard seek; disarms the loop when the target is
-    /// outside it (PLAN §9).
+    /// outside it (PLAN §9). The tap never changes the
+    /// paused/playing state (v1.5.42, his report): seek(to:) already
+    /// keeps a paused song paused, so a tap while paused used to
+    /// resume playback only because the line below it called
+    /// play() — removed, not moved.
     private func hardSeek(_ time: Double) {
         if controller.loopOn, let range = controller.armedLoopRange,
            time < range.start || time > range.end {
@@ -349,7 +353,6 @@ public struct FullscreenWaveformArea: View {
             fittedRange = nil
         }
         controller.seek(to: time)
-        if !controller.isPlaying { controller.play() }
     }
 }
 
