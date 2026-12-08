@@ -65,7 +65,10 @@ jobs:
           # the bump touches (pbxproj + apps.json).
           VERSION=$(grep -m1 MARKETING_VERSION RagaMentor-iOS.xcodeproj/project.pbxproj | sed 's/.*= //;s/;//')
           BUILD=$(grep -m1 CURRENT_PROJECT_VERSION RagaMentor-iOS.xcodeproj/project.pbxproj | sed 's/.*= //;s/;//')
-          DESC=$(python3 -c "import json; print(json.load(open('apps.json'))['versionDescription'])")
+          # SideStore source format: the changelog lives under
+          # apps[0], not at the top level (a top-level read died
+          # with KeyError on the first stamped run).
+          DESC=$(python3 -c "import json; print(json.load(open('apps.json'))['apps'][0]['versionDescription'])")
           {
             echo "## RagaMentor v$VERSION (build $BUILD)"
             echo ""
