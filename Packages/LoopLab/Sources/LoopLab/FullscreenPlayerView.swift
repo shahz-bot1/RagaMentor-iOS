@@ -220,6 +220,7 @@ public struct FullscreenWaveformArea: View {
                 LiveWaveform(playhead: controller.playhead,
                              peaks: peaks,
                              duration: song.duration,
+                             badgeTotal: controller.badgeTotal,
                              regions: regions,
                              window: $window,
                              follow: follow,
@@ -230,6 +231,7 @@ public struct FullscreenWaveformArea: View {
             } else {
                 StaticWaveform(peaks: peaks,
                                duration: song.duration,
+                               badgeTotal: controller.badgeTotal,
                                regions: regions,
                                window: $window,
                                position: controller.position,
@@ -370,6 +372,10 @@ private struct LiveWaveform: View {
     @ObservedObject var playhead: PlayheadClock
     let peaks: [Float]
     let duration: Double
+    /// The time badge's right-hand value (v1.5.43): the armed
+    /// loop/group end while looping, else the song duration.
+    /// Kept apart from `duration`, which still sizes the wave.
+    let badgeTotal: Double
     let regions: [WaveRegion]
     @Binding var window: WaveformWindow
     let follow: Bool
@@ -390,7 +396,7 @@ private struct LiveWaveform: View {
             PlayheadLine(window: window, position: playhead.position)
         }
         .overlay(alignment: .bottom) {
-            WaveformTimeBadge(position: playhead.position, duration: duration)
+            WaveformTimeBadge(position: playhead.position, total: badgeTotal)
         }
         .onChange(of: playhead.position) {
             // Follow (the on-wave toggle, lower left): keep the
@@ -405,13 +411,15 @@ private struct LiveWaveform: View {
     }
 }
 
-/// The "m:ss.t / m:ss.t" badge both waveform slices share.
+/// The "m:ss.t / m:ss.t" badge both waveform slices share. The
+/// right-hand value is the badge's scope end (v1.5.43): the armed
+/// loop/group end while looping, else the song duration.
 private struct WaveformTimeBadge: View {
     let position: Double
-    let duration: Double
+    let total: Double
 
     var body: some View {
-        Text("\(FullscreenWaveformArea.fmtTenths(position)) / \(FullscreenWaveformArea.fmtTenths(duration))")
+        Text("\(FullscreenWaveformArea.fmtTenths(position)) / \(FullscreenWaveformArea.fmtTenths(total))")
             .font(.system(size: 12))
             .monospacedDigit()
             .padding(.horizontal, 12)
@@ -432,6 +440,10 @@ private struct WaveformTimeBadge: View {
 private struct StaticWaveform: View {
     let peaks: [Float]
     let duration: Double
+    /// The time badge's right-hand value (v1.5.43): the armed
+    /// loop/group end while looping, else the song duration.
+    /// Kept apart from `duration`, which still sizes the wave.
+    let badgeTotal: Double
     let regions: [WaveRegion]
     @Binding var window: WaveformWindow
     let position: Double
@@ -450,7 +462,7 @@ private struct StaticWaveform: View {
             PlayheadLine(window: window, position: position)
         }
         .overlay(alignment: .bottom) {
-            WaveformTimeBadge(position: position, duration: duration)
+            WaveformTimeBadge(position: position, total: badgeTotal)
         }
     }
 }
