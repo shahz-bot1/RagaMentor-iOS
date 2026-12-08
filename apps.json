@@ -9,7 +9,7 @@
       "developerName": "Shahzin",
       "version": "1.5.42",
       "versionDate": "2026-12-08T12:40:00Z",
-      "versionDescription": "v1.5.42 \u2014 The A\u2013B tab's loop headline and stepper values now show tenths (0:12.3), the same format as the timeline badge, instead of whole seconds \u2014 a 0.1 s nudge used to move the loop while the labels looked frozen for four or five taps. Every tap now changes the visible value.",
+      "versionDescription": "v1.5.42 \u2014 Two fixes. The A\u2013B tab's loop headline and stepper values now show tenths (0:12.3), the same format as the timeline badge, instead of whole seconds \u2014 a 0.1 s nudge used to move the loop while the labels looked frozen for four or five taps. And a waveform tap while paused no longer resumes playback: it seeks and leaves the paused state alone, as the web does.",
       "downloadURL": "https://github.com/shahz-bot1/RagaMentor-iOS/releases/download/latest/RagaMentor-iOS-unsigned.ipa",
       "localizedDescription": "RagaMentor native: LoopLab \u2014 slow down songs, keep pitch, loop sections. Built by GitHub Actions + fastlane on every push to main.",
       "versions": [
