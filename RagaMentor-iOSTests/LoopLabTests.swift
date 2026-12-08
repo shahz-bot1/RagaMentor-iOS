@@ -293,6 +293,33 @@ final class PlaybackFunnelTests: XCTestCase {
         XCTAssertEqual(controller.badgeTotal, 0.8, "looping a group: the group's end")
     }
 
+    /// ＋ New loop (v1.5.44): the old loop stops looping and the
+    /// pending A mark starts at its end, so one Set B finishes
+    /// the new loop. With nothing armed, both marks stay empty.
+    /// A group arms its derived range the same way.
+    func testBeginNewLoopStartsAAtArmedEnd() throws {
+        let (controller, song, loop) = try makeScene()
+        let context = ModelContext(container)
+        controller.beginNewLoop()
+        XCTAssertNil(controller.pendingA, "nothing armed: both marks stay empty")
+        XCTAssertNil(controller.pendingB)
+        controller.selectLoop(loop, context: context)
+        XCTAssertTrue(controller.loopOn)
+        controller.beginNewLoop()
+        XCTAssertFalse(controller.loopOn, "the old loop stops looping")
+        XCTAssertNil(controller.selectedLoopID, "the old loop is deselected")
+        XCTAssertEqual(controller.pendingA, 0.8, "A starts at the old loop's end")
+        XCTAssertNil(controller.pendingB, "B waits for Set B")
+        let group = LoopGroup(name: "Group 1", memberIDs: [loop.id], song: song)
+        song.groups = [group]
+        context.insert(group)
+        try context.save()
+        controller.selectGroup(group, context: context)
+        controller.beginNewLoop()
+        XCTAssertEqual(controller.pendingA, 0.8, "a group: A starts at the group's end")
+        XCTAssertNil(controller.pendingB)
+    }
+
     func testReplayArmedZoomReissuesForArmedLoop() throws {
         let (controller, song, loop) = try makeScene()
         controller.selectLoop(loop, context: ModelContext(container))
