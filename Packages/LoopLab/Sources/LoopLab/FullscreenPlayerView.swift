@@ -511,7 +511,7 @@ struct ABTabView: View {
             // then the two stepper rows (no cards) — v1.5.12.
             Group {
                 if let loop = controller.selectedLoop {
-                    Text("\(loop.name) · \(LibraryView.formatDuration(loop.start)) – \(LibraryView.formatDuration(loop.end))")
+                    Text("\(loop.name) · \(FullscreenWaveformArea.fmtTenths(loop.start)) – \(FullscreenWaveformArea.fmtTenths(loop.end))")
                 } else {
                     Text("No loop selected")
                 }
@@ -571,7 +571,7 @@ struct ABTabView: View {
                 if let loop { controller.nudgeLoop(loop, edge: edge, by: -0.1, context: modelContext) }
                 else { controller.nudgePending(edge: edge, by: -0.1) }
             }
-            Text(value.map { LibraryView.formatDuration($0) } ?? "—")
+            Text(value.map { FullscreenWaveformArea.fmtTenths($0) } ?? "—")
                 .font(.system(size: 14))
                 .monospacedDigit()
                 .foregroundStyle(.secondary)
