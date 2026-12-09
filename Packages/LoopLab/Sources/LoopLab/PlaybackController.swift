@@ -441,12 +441,20 @@ public final class PlaybackController: ObservableObject {
     /// the next section usually begins where the last one ended —
     /// so one Set B finishes the new loop. With nothing armed,
     /// both marks stay empty. The end is read BEFORE the
-    /// selection is cleared, or it is gone.
+    /// selection is cleared, or it is gone. (v1.5.45: playback
+    /// carries on FROM the new A — the playhead seeks there — or
+    /// the clear's restart landed at the song's beginning.)
     public func beginNewLoop() {
         let end = armedLoopRange?.end
         clearLoopSelection()
         pendingA = end
         pendingB = nil
+        // v1.5.45: playback carries on from the new A (his report).
+        // The clear above restarts the engine from a position read
+        // after the loop bookkeeping is already gone, so it landed
+        // at the song's beginning; the seek re-anchors the playhead
+        // at A, playing or paused (seek preserves the play state).
+        if let end { seek(to: end) }
     }
 
     /// 0.1 s steppers for a pending mark (PLAN §10 A–B tab).
