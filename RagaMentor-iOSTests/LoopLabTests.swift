@@ -320,6 +320,23 @@ final class PlaybackFunnelTests: XCTestCase {
         XCTAssertNil(controller.pendingB)
     }
 
+    func testBeginNewLoopContinuesPlaybackFromNewA() throws {
+        let (controller, _, loop) = try makeScene()
+        let context = ModelContext(container)
+        controller.selectLoop(loop, context: context)
+        XCTAssertTrue(controller.loopOn)
+        controller.beginNewLoop()
+        XCTAssertFalse(controller.loopOn, "the old loop stops looping")
+        XCTAssertNil(controller.selectedLoopID, "the old loop is deselected")
+        XCTAssertEqual(controller.pendingA, 0.8, "A starts at the old loop's end")
+        XCTAssertNil(controller.pendingB, "B waits for Set B")
+        // ±0.1 s: the 0.05 s position timer keeps ticking while the
+        // engine plays, so the playhead is at A plus a tick or two —
+        // still decisively not the song's beginning.
+        XCTAssertEqual(controller.position, 0.8, accuracy: 0.1,
+                       "playback carries on from the new A, not the song's beginning")
+    }
+
     func testReplayArmedZoomReissuesForArmedLoop() throws {
         let (controller, song, loop) = try makeScene()
         controller.selectLoop(loop, context: ModelContext(container))
