@@ -7,15 +7,15 @@
       "name": "RagaMentor",
       "bundleIdentifier": "uk.co.shahz.ragamentor",
       "developerName": "Shahzin",
-      "version": "1.5.44",
-      "versionDate": "2026-12-08T15:04:00Z",
-      "versionDescription": "v1.5.44 \u2014 Tapping \u201cNew loop\u201d while a loop is playing now starts a fresh loop instead of editing the old one: the old loop stops looping, and the A mark starts at its end, so one Set B finishes the new loop. With nothing armed, both marks start empty as before.",
+      "version": "1.5.45",
+      "versionDate": "2026-12-09T09:50:00Z",
+      "versionDescription": "v1.5.45 \u2014 Tapping \u201cNew loop\u201d while a loop is playing now carries playback on from the new A instead of restarting at the song\u2019s beginning: the playhead moves to the old loop\u2019s end and keeps playing, so one Set B finishes the new loop.",
       "downloadURL": "https://github.com/shahz-bot1/RagaMentor-iOS/releases/download/latest/RagaMentor-iOS-unsigned.ipa",
       "localizedDescription": "RagaMentor native: LoopLab \u2014 slow down songs, keep pitch, loop sections. Built by GitHub Actions + fastlane on every push to main.",
       "versions": [
         {
-          "version": "1.5.44",
-          "date": "2026-12-08T15:04:00Z",
+          "version": "1.5.45",
+          "date": "2026-12-09T09:50:00Z",
           "localizedDescription": "Phrases migrate to the shared SequencePlayer (P-C).",
           "downloadURL": "https://github.com/shahz-bot1/RagaMentor-iOS/releases/download/latest/RagaMentor-iOS-unsigned.ipa"
         }
